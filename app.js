@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), R=Math.PI/180;
 const TILE=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
 const CACHE='flyrute-tiles-v1', MINZ=4;
-const OSL={c:'OSL',lat:60.1939,lon:11.1004}, ATH={c:'ATH',lat:37.9364,lon:23.9445};
+const OSL={c:'OSL',name:'Oslo Gardermoen (OSL)',city:'Oslo',lat:60.1939,lon:11.1004}, ATH={c:'ATH',name:'Athens Airport (ATH)',city:'Athens',lat:37.9364,lon:23.9445};
 const CITIES=[['Oslo',59.91,10.75],['Gothenburg',57.71,11.97],['Copenhagen',55.68,12.57],['Malmö',55.6,13.0],['Gdansk',54.35,18.65],['Berlin',52.52,13.4],['Poznan',52.41,16.93],['Warsaw',52.23,21.01],['Wroclaw',51.11,17.04],['Krakow',50.06,19.94],['Vienna',48.21,16.37],['Bratislava',48.15,17.11],['Budapest',47.5,19.04],['Belgrade',44.79,20.45],['Sofia',42.7,23.32],['Skopje',42.0,21.43],['Thessaloniki',40.64,22.94],['Athens',37.98,23.73]];
 let from=OSL,to=ATH,mode='live',t=0,zoom=7,headUp=true,gpsId=null,gpsOffset=0,last=0;
 
@@ -83,6 +83,16 @@ function draw(){
   const sx=W/2+dx*Math.cos(rot)-dy*Math.sin(rot),sy=H/2+dx*Math.sin(rot)+dy*Math.cos(rot);
   if(sx<0||sy<0||sx>W||sy>H)continue;
   g.beginPath();g.arc(sx,sy,3,0,7);g.fill();g.strokeText(name,sx+6,sy+4);g.fillText(name,sx+6,sy+4);}
+ // airports: the route ends in a dot, labelled on the side away from the city name
+ const screen=q=>{const [x,y]=merc(q,z),dx=(x-cx)*sc,dy=(y-cy)*sc;
+  return [W/2+dx*Math.cos(rot)-dy*Math.sin(rot),H/2+dx*Math.sin(rot)+dy*Math.cos(rot)];};
+ for(const a of [from,to]){const [sx,sy]=screen(a),city=CITIES.find(c=>c[0]===a.city);
+  const left=screen({lat:city[1],lon:city[2]})[0]>=sx;
+  g.beginPath();g.arc(sx,sy,8,0,7);g.fillStyle='#ff8a3d';g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();
+  g.textAlign=left?'right':'left';g.font='bold 14px system-ui';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#fff';
+  const tx=sx+(left?-13:13);g.strokeText(a.name,tx,sy+5);g.fillText(a.name,tx,sy+5);g.textAlign='left';}
+ $('needle').style.transform=`rotate(${rot}rad)`;
+ $('compass').style.top=$('top').getBoundingClientRect().bottom+8+'px';
  g.save();g.translate(W/2,H/2);g.rotate(heading+rot);g.fillStyle='#fff';g.strokeStyle='#d96a2b';g.lineWidth=2;
  g.beginPath();[[0,-20],[3,-14],[3,-5],[19,5],[19,9],[3,4],[2,13],[8,18],[8,20],[0,18],[-8,20],[-8,18],[-2,13],[-3,4],[-19,9],[-19,5],[-3,-5],[-3,-14]].forEach(q=>g.lineTo(...q));
  g.closePath();g.fill();g.stroke();g.restore();
@@ -115,6 +125,7 @@ $('cfg').onclick=()=>document.body.classList.toggle('hide');
 $('rev').onclick=()=>{[from,to]=[to,from];gpsOffset=0;save();};
 $('live').onclick=()=>setMode('live');
 $('play').onclick=()=>{if(mode==='play')setMode('manual');else{if(t>=1||mode==='live')t=0;setMode('play');document.body.classList.add('hide');}};
+$('compass').onclick=()=>$('head').click();
 $('head').onclick=()=>{headUp=!headUp;$('head').classList.toggle('on',headUp);};
 $('gps').onclick=gps;
 $('zi').onclick=()=>zoom=Math.min(11,zoom+.5);$('zo').onclick=()=>zoom=Math.max(5,zoom-.5);

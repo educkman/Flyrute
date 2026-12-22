@@ -9,7 +9,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #top{top:calc(8px + env(safe-area-inset-top))}#bot{bottom:calc(18px + env(safe-area-inset-bottom))}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}
 button,input,select{font:inherit;color:#fff;background:#1d3350;border:0;border-radius:8px;padding:7px 10px;color-scheme:dark}
-button.on{background:#d96a2b}#slider{display:block;width:100%;box-sizing:border-box;margin:4px 0;padding:0;background:transparent}#attr{position:fixed;bottom:2px;left:8px;right:8px;font-size:9px;opacity:.8;text-align:center}
+button.on{background:#d96a2b}#compass{position:fixed;right:8px;padding:2px;border-radius:50%;background:rgba(8,18,31,.85);line-height:0}#slider{display:block;width:100%;box-sizing:border-box;margin:4px 0;padding:0;background:transparent}#attr{position:fixed;bottom:2px;left:8px;right:8px;font-size:9px;opacity:.8;text-align:center}
 #attr a{color:#fff}.hide #setup{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -23,6 +23,7 @@ button.on{background:#d96a2b}#slider{display:block;width:100%;box-sizing:border-
   <div id="status" aria-live="polite">Download while on wifi, before you fly.</div>
  </div>
 </div>
+<button id="compass" aria-label="Compass: switch between nose up and north up"><svg id="needle" viewBox="-24 -24 48 48" width="48" height="48"><polygon points="0,-9 6,3 -6,3" fill="#ff4d3d"/><polygon points="0,19 6,3 -6,3" fill="#cfd8e3"/><text y="-12" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">N</text></svg></button>
 <div class="bar" id="bot">
  <input type="range" id="slider" min="0" max="1000" value="0" aria-label="Flight progress">
  <div class="row"><button id="live" class="on">Live</button><button id="play">Preview</button><button id="head" class="on">Nose up</button><button id="gps">GPS</button><button id="zo">−</button><button id="zi">+</button></div>
