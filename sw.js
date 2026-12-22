@@ -1,4 +1,4 @@
-const APP='flyrute-app-v3',FILES=['./','index.html','app.js','manifest.json','icon-192.png','icon-512.png'];
+const APP='flyrute-app-v4',FILES=['./','index.html','app.js','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

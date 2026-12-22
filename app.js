@@ -78,19 +78,23 @@ function draw(){
  const line=(a,b,col)=>{g.beginPath();for(let i=0;i<=200;i++){const [x,y]=merc(pos(a+(b-a)*i/200),z);g.lineTo(x-cx,y-cy);}g.strokeStyle=col;g.lineWidth=3/sc;g.stroke();};
  line(0,t,'#ff8a3d');g.setLineDash([8/sc,8/sc]);line(t,1,'#fff');g.setLineDash([]);
  g.restore();
- g.font='13px system-ui';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#fff';
- for(const [name,lat,lon] of CITIES){const [x,y]=merc({lat,lon},z),dx=(x-cx)*sc,dy=(y-cy)*sc;
-  const sx=W/2+dx*Math.cos(rot)-dy*Math.sin(rot),sy=H/2+dx*Math.sin(rot)+dy*Math.cos(rot);
-  if(sx<0||sy<0||sx>W||sy>H)continue;
-  g.beginPath();g.arc(sx,sy,3,0,7);g.fill();g.strokeText(name,sx+6,sy+4);g.fillText(name,sx+6,sy+4);}
- // airports: the route ends in a dot, labelled on the side away from the city name
+ // names: airports first, then cities; each takes the first free side of its dot
  const screen=q=>{const [x,y]=merc(q,z),dx=(x-cx)*sc,dy=(y-cy)*sc;
   return [W/2+dx*Math.cos(rot)-dy*Math.sin(rot),H/2+dx*Math.sin(rot)+dy*Math.cos(rot)];};
- for(const a of [from,to]){const [sx,sy]=screen(a),city=CITIES.find(c=>c[0]===a.city);
-  const left=screen({lat:city[1],lon:city[2]})[0]>=sx;
-  g.beginPath();g.arc(sx,sy,8,0,7);g.fillStyle='#ff8a3d';g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();
-  g.textAlign=left?'right':'left';g.font='bold 14px system-ui';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#fff';
-  const tx=sx+(left?-13:13);g.strokeText(a.name,tx,sy+5);g.fillText(a.name,tx,sy+5);g.textAlign='left';}
+ const marks=[...[from,to].map(a=>({name:a.name,p:a,air:true})),...CITIES.map(([name,lat,lon])=>({name,p:{lat,lon}}))]
+  .map(m=>{const [x,y]=screen(m.p);return {...m,x,y,r:m.air?9:4};}).filter(m=>m.x>0&&m.y>0&&m.x<W&&m.y<H);
+ const taken=[[W/2-20,H/2-20,40,40],...marks.map(m=>[m.x-m.r,m.y-m.r,2*m.r,2*m.r])];
+ const free=b=>!taken.some(t=>b[0]<t[0]+t[2]&&t[0]<b[0]+b[2]&&b[1]<t[1]+t[3]&&t[1]<b[1]+b[3]);
+ for(const m of marks){g.beginPath();g.arc(m.x,m.y,m.air?8:3,0,7);g.fillStyle=m.air?'#ff8a3d':'#fff';g.fill();
+  if(m.air){g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();}}
+ g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.lineJoin='round';g.textBaseline='middle';
+ for(const m of marks){g.font=m.air?'bold 14px system-ui':'13px system-ui';
+  const w=g.measureText(m.name).width,h=16,d=m.r+3;
+  const spot=[[m.x+d,m.y-h/2],[m.x-d-w,m.y-h/2],[m.x-w/2,m.y-d-h],[m.x-w/2,m.y+d],
+   [m.x+d-3,m.y-h-3],[m.x+d-3,m.y+3],[m.x-d-w+3,m.y-h-3],[m.x-d-w+3,m.y+3]].find(([x,y])=>free([x,y,w,h]));
+  if(!spot)continue; // no room: keep the dot, show the name when zoomed in
+  taken.push([spot[0],spot[1],w,h]);g.strokeText(m.name,spot[0],spot[1]+h/2);g.fillText(m.name,spot[0],spot[1]+h/2);}
+ g.textBaseline='alphabetic';
  $('needle').style.transform=`rotate(${rot}rad)`;
  $('compass').style.top=$('top').getBoundingClientRect().bottom+8+'px';
  g.save();g.translate(W/2,H/2);g.rotate(heading+rot);g.fillStyle='#fff';g.strokeStyle='#d96a2b';g.lineWidth=2;
