@@ -4,15 +4,16 @@
 <title>Flyrute</title>
 <style>
 html,body{margin:0;height:100%;background:#08121f;color:#fff;font:15px system-ui,sans-serif;overflow:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#c,#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#map{background:#93afc8}#map[hidden]{display:none}
+.maplibregl-map{overflow:hidden}.maplibregl-canvas{position:absolute;left:0;top:0}.maplibregl-canary{background-color:salmon}
 .bar{position:fixed;left:8px;right:8px;background:rgba(8,18,31,.85);border-radius:12px;padding:8px 10px}
-#top{top:calc(8px + env(safe-area-inset-top))}#bot{bottom:calc(18px + env(safe-area-inset-bottom))}
+#top{top:calc(8px + env(safe-area-inset-top))}#bot{bottom:calc(28px + env(safe-area-inset-bottom))}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}
 button,input,select{font:inherit;color:#fff;background:#1d3350;border:0;border-radius:8px;padding:7px 10px;color-scheme:dark}
-button.on{background:#d96a2b}#compass{position:fixed;right:8px;padding:2px;border-radius:50%;background:rgba(8,18,31,.85);line-height:0}#slider{display:block;width:100%;box-sizing:border-box;margin:4px 0;padding:0;background:transparent}#attr{position:fixed;bottom:2px;left:8px;right:8px;font-size:9px;opacity:.8;text-align:center}
+button.on{background:#d96a2b}#side{position:fixed;right:8px;display:grid;gap:8px}#side button{width:52px;height:52px;padding:2px;border-radius:50%;background:rgba(8,18,31,.85);font-weight:700}#side button.on{background:#d96a2b}#compass{line-height:0}#slider{display:block;width:100%;box-sizing:border-box;margin:4px 0;padding:0;background:transparent}#attr{position:fixed;bottom:2px;left:8px;right:8px;font-size:9px;opacity:.8;text-align:center}
 #attr a{color:#fff}.hide #setup{display:none}
 </style></head><body>
-<canvas id="c"></canvas>
+<div id="map"></div><canvas id="c"></canvas>
 <div class="bar" id="top">
  <div class="row"><b id="title">Flyrute</b><span id="info"></span><button id="cfg" style="margin-left:auto">Setup</button></div>
  <div id="setup">
@@ -23,10 +24,10 @@ button.on{background:#d96a2b}#compass{position:fixed;right:8px;padding:2px;borde
   <div id="status" aria-live="polite">Download while on wifi, before you fly.</div>
  </div>
 </div>
-<button id="compass" aria-label="Compass: switch between nose up and north up"><svg id="needle" viewBox="-24 -24 48 48" width="48" height="48"><polygon points="0,-9 6,3 -6,3" fill="#ff4d3d"/><polygon points="0,19 6,3 -6,3" fill="#cfd8e3"/><text y="-12" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">N</text></svg></button>
+<div id="side"><button id="compass" aria-label="Compass: switch between nose up and north up"><svg id="needle" viewBox="-24 -24 48 48" width="48" height="48"><polygon points="0,-9 6,3 -6,3" fill="#ff4d3d"/><polygon points="0,19 6,3 -6,3" fill="#cfd8e3"/><text y="-12" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">N</text></svg></button><button id="d3" class="on" aria-label="Switch between 3D and flat map">3D</button></div>
 <div class="bar" id="bot">
  <input type="range" id="slider" min="0" max="1000" value="0" aria-label="Flight progress">
  <div class="row"><button id="live" class="on">Live</button><button id="play">Preview</button><button id="head" class="on">Nose up</button><button id="gps">GPS</button><button id="zo">−</button><button id="zi">+</button></div>
 </div>
-<div id="attr"><a href="https://s2maps.eu">Sentinel-2 cloudless - https://s2maps.eu</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>
-<script src="app.js"></script></body></html>
+<div id="attr"><a href="https://s2maps.eu">Sentinel-2 cloudless - https://s2maps.eu</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Heights: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles, Mapzen and sources</a>. <a href="https://maplibre.org">MapLibre</a></div>
+<script src="maplibre-gl.js"></script><script src="view3d.js"></script><script src="app.js"></script></body></html>
